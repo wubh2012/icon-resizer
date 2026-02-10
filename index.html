@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片尺寸批量裁剪工具</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Outfit:wght@300;400;500;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS Variables for All Themes ===== */
+        [data-theme="default"] {
+            --bg-primary: #667eea;
+            --bg-secondary: #764ba2;
+            --bg-body: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            --card-bg: white;
+            --card-border: none;
+            --card-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            --text-primary: white;
+            --text-secondary: #333;
+            --text-tertiary: #666;
+            --text-muted: #999;
+            --accent: #667eea;
+            --accent-hover: #5a6fd6;
+            --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --border-color: #ddd;
+            --border-dash: #ddd;
+            --input-bg: #f5f5f5;
+            --input-hover: #e8edff;
+            --btn-primary-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --btn-secondary-bg: #f5f5f5;
+            --btn-secondary-color: #333;
+            --progress-bg: #eee;
+            --progress-fill: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --tips-bg: #fff3cd;
+            --tips-border: #ffc107;
+            --tips-color: #856404;
+            --overlay-bg: rgba(0,0,0,0.7);
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --card-radius: 12px;
+            --btn-radius: 8px;
+        }
+
+        [data-theme="brutalism"] {
+            --bg-primary: #f5f5f0;
+            --bg-secondary: #f5f5f0;
+            --bg-body: var(--bg-primary);
+            --card-bg: white;
+            --card-border: 4px solid #000;
+            --card-shadow: 6px 6px 0px #000;
+            --text-primary: #000;
+            --text-secondary: #000;
+            --text-tertiary: #333;
+            --text-muted: #888;
+            --accent: #000;
+            --accent-hover: #333;
+            --accent-gradient: none;
+            --border-color: #000;
+            --border-dash: #000;
+            --input-bg: #f5f5f0;
+            --input-hover: #000;
+            --btn-primary-bg: #000;
+            --btn-secondary-bg: white;
+            --btn-secondary-color: #000;
+            --progress-bg: #eee;
+            --progress-fill: #000;
+            --tips-bg: #ffff00;
+            --tips-border: #000;
+            --tips-color: #000;
+            --overlay-bg: rgba(0,0,0,0.9);
+            --font-family: 'Space Grotesk', sans-serif;
+            --card-radius: 0;
+            --btn-radius: 0;
+        }
+
+        [data-theme="retro"] {
+            --bg-primary: #0a0a12;
+            --bg-secondary: #0a0a12;
+            --bg-body: var(--bg-primary);
+            --card-bg: rgba(20, 15, 35, 0.85);
+            --card-border: 2px solid #b829e6;
+            --card-shadow: 0 0 20px rgba(184, 41, 230, 0.2);
+            --text-primary: #e0e0ff;
+            --text-secondary: #e0e0ff;
+            --text-tertiary: #7a7a9a;
+            --text-muted: #7a7a9a;
+            --accent: #ff2d95;
+            --accent-hover: #ff5aad;
+            --accent-gradient: linear-gradient(135deg, #ff2d95, #b829e6);
+            --border-color: rgba(0, 247, 255, 0.3);
+            --border-dash: #00f7ff;
+            --input-bg: rgba(0, 247, 255, 0.02);
+            --input-hover: rgba(255, 45, 149, 0.05);
+            --btn-primary-bg: linear-gradient(135deg, #ff2d95, #b829e6);
+            --btn-secondary-bg: transparent;
+            --btn-secondary-color: #00f7ff;
+            --progress-bg: rgba(0, 0, 0, 0.5);
+            --progress-fill: linear-gradient(90deg, #b829e6, #ff2d95, #00f7ff);
+            --tips-bg: rgba(255, 230, 0, 0.1);
+            --tips-border: #ffe600;
+            --tips-color: #ffe600;
+            --overlay-bg: rgba(0, 0, 0, 0.9);
+            --font-family: 'Share Tech Mono', monospace;
+            --card-radius: 8px;
+            --btn-radius: 4px;
+        }
+
+        [data-theme="darktech"] {
+            --bg-primary: #0d0d0f;
+            --bg-secondary: #141418;
+            --bg-body: var(--bg-primary);
+            --card-bg: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.01) 100%);
+            --card-border: 1px solid rgba(255, 255, 255, 0.08);
+            --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            --text-primary: #ffffff;
+            --text-secondary: #ffffff;
+            --text-tertiary: rgba(255, 255, 255, 0.6);
+            --text-muted: rgba(255, 255, 255, 0.4);
+            --accent: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --accent-gradient: linear-gradient(135deg, #8b5cf6, #6366f1);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-dash: rgba(255, 255, 255, 0.15);
+            --input-bg: rgba(255, 255, 255, 0.03);
+            --input-hover: rgba(255, 255, 255, 0.06);
+            --btn-primary-bg: linear-gradient(135deg, #8b5cf6, #6366f1);
+            --btn-secondary-bg: rgba(255, 255, 255, 0.03);
+            --btn-secondary-color: rgba(255, 255, 255, 0.6);
+            --progress-bg: rgba(255, 255, 255, 0.03);
+            --progress-fill: linear-gradient(90deg, #8b5cf6, #6366f1);
+            --tips-bg: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(99, 102, 241, 0.05) 100%);
+            --tips-border: rgba(139, 92, 246, 0.15);
+            --tips-color: rgba(255, 255, 255, 0.6);
+            --overlay-bg: rgba(13, 13, 15, 0.9);
+            --font-family: 'Outfit', sans-serif;
+            --card-radius: 24px;
+            --btn-radius: 14px;
+        }
+
+        [data-theme="organic"] {
+            --bg-primary: #f5f2eb;
+            --bg-secondary: #e8dfd0;
+            --bg-body: var(--bg-primary);
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --card-border: none;
+            --card-shadow: 0 4px 24px rgba(90, 143, 110, 0.1);
+            --text-primary: #3d3a32;
+            --text-secondary: #3d3a32;
+            --text-tertiary: #6b6458;
+            --text-muted: #9a9485;
+            --accent: #5a8f6e;
+            --accent-hover: #4a7f5e;
+            --accent-gradient: linear-gradient(135deg, #5a8f6e, #7ab892);
+            --border-color: rgba(90, 143, 110, 0.15);
+            --border-dash: rgba(90, 143, 110, 0.3);
+            --input-bg: linear-gradient(135deg, rgba(122, 184, 146, 0.05) 0%, rgba(255, 255, 255, 0.5) 100%);
+            --input-hover: linear-gradient(135deg, rgba(122, 184, 146, 0.1) 0%, rgba(255, 255, 255, 0.7) 100%);
+            --btn-primary-bg: linear-gradient(135deg, #5a8f6e, #7ab892);
+            --btn-secondary-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.5) 100%);
+            --btn-secondary-color: #3d3a32;
+            --progress-bg: rgba(90, 143, 110, 0.1);
+            --progress-fill: linear-gradient(90deg, #5a8f6e, #7ab892);
+            --tips-bg: linear-gradient(135deg, rgba(122, 184, 146, 0.1) 0%, rgba(255, 255, 255, 0.5) 100%);
+            --tips-border: rgba(90, 143, 110, 0.15);
+            --tips-color: #6b6458;
+            --overlay-bg: rgba(245, 242, 235, 0.9);
+            --font-family: 'DM Sans', sans-serif;
+            --card-radius: 28px;
+            --btn-radius: 16px;
+        }
+
+        /* ===== Base Styles ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-body);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-secondary);
+            transition: all 0.4s ease;
+        }
+
+        /* ===== Theme Switcher ===== */
+        .theme-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-btn[data-theme="default"] {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .theme-btn[data-theme="brutalism"] {
+            background: #000;
+            border: 2px solid #fff;
+        }
+
+        .theme-btn[data-theme="retro"] {
+            background: linear-gradient(135deg, #ff2d95, #b829e6);
+            box-shadow: 0 0 10px rgba(255, 45, 149, 0.5);
+        }
+
+        .theme-btn[data-theme="darktech"] {
+            background: linear-gradient(135deg, #1a1a1f, #0d0d0f);
+            border: 1px solid rgba(139, 92, 246, 0.5);
+        }
+
+        .theme-btn[data-theme="organic"] {
+            background: linear-gradient(135deg, #5a8f6e, #7ab892);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-btn.active {
+            border-color: white;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+
+        .theme-btn::after {
+            content: attr(data-label);
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            color: white;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .theme-btn:hover::after {
+            opacity: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        /* ===== Cards ===== */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+            border: var(--card-border);
+            backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== Upload Area ===== */
+        .upload-area {
+            border: 3px dashed var(--border-dash);
+            border-radius: var(--card-radius);
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--input-bg);
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--accent);
+            background: var(--input-hover);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--accent);
+            margin-bottom: 12px;
+            transition: transform 0.3s ease;
+        }
+
+        .upload-area:hover .upload-icon {
+            transform: scale(1.1);
+        }
+
+        .upload-text {
+            color: var(--text-tertiary);
+            font-size: 16px;
+        }
+
+        .upload-text span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* ===== Size Options ===== */
+        .size-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .size-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--input-bg);
+            border-radius: var(--btn-radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            border: 1px solid transparent;
+        }
+
+        .size-option:hover {
+            background: var(--input-hover);
+            border-color: var(--border-color);
+        }
+
+        .size-option input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        .size-option label {
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .size-option .size-preview {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-gradient);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        /* ===== Buttons ===== */
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--btn-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--btn-primary-bg);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--btn-secondary-bg);
+            color: var(--btn-secondary-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--input-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ===== Preview Section ===== */
+        .preview-section {
+            display: none;
+        }
+
+        .preview-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .image-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 8px;
+            background: var(--input-bg);
+            border-radius: var(--card-radius);
+        }
+
+        .image-item {
+            border: 1px solid var(--border-color);
+            border-radius: var(--btn-radius);
+            padding: 12px;
+            background: var(--card-bg);
+        }
+
+        .image-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .image-name {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 180px;
+        }
+
+        .image-size {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .preview-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .preview-item {
+            text-align: center;
+        }
+
+        .preview-item img {
+            border: 1px solid var(--border-color);
+            border-radius: var(--btn-radius);
+            background: var(--card-bg);
+        }
+
+        .preview-item span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+
+        /* ===== Progress Overlay ===== */
+        .progress-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--overlay-bg);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-overlay.active {
+            display: flex;
+        }
+
+        .progress-content {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--card-radius);
+            text-align: center;
+            min-width: 300px;
+            border: var(--card-border);
+            box-shadow: var(--card-shadow);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--progress-bg);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--progress-fill);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-text {
+            color: var(--text-tertiary);
+            font-size: 14px;
+        }
+
+        /* ===== Tips ===== */
+        .tips {
+            background: var(--tips-bg);
+            border: 1px solid var(--tips-border);
+            border-radius: var(--btn-radius);
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: var(--tips-color);
+        }
+
+        /* ===== Select Actions ===== */
+        .select-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .select-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--btn-radius);
+            background: var(--card-bg);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: var(--text-tertiary);
+        }
+
+        .select-btn:hover {
+            background: var(--input-bg);
+            color: var(--text-secondary);
+        }
+
+        /* ===== Retro Scanlines ===== */
+        [data-theme="retro"] body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* ===== Organic Waves ===== */
+        [data-theme="organic"] body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 200'%3E%3Cpath fill='%23d4e0d4' d='M0,100 C360,160 540,40 720,80 C900,120 1080,160 1440,80 L1440,200 L0,200 Z'/%3E%3C/svg%3E");
+            background-size: cover;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        [data-theme="organic"] body::after {
+            content: "";
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 180px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 180'%3E%3Cpath fill='%23e8dfd0' d='M0,80 C240,140 480,20 720,50 C960,80 1200,140 1440,70 L1440,180 L0,180 Z'/%3E%3C/svg%3E");
+            background-size: cover;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        /* ===== Dark Tech Glow ===== */
+        [data-theme="darktech"] body::before {
+            content: "";
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(99, 102, 241, 0.06) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== Brutalism Grid ===== */
+        [data-theme="brutalism"] body {
+            background-image:
+                linear-gradient(90deg, transparent 79px, #e0e0e0 79px, #e0e0e0 81px, transparent 81px),
+                linear-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 100% 28px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .theme-switcher {
+                top: 10px;
+                right: 10px;
+                padding: 6px;
+            }
+
+            .theme-btn {
+                width: 32px;
+                height: 32px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="default">
+    <!-- Theme Switcher -->
+    <div class="theme-switcher">
+        <button class="theme-btn active" data-theme="default" data-label="默认"></button>
+        <button class="theme-btn" data-theme="brutalism" data-label="Brutalism"></button>
+        <button class="theme-btn" data-theme="retro" data-label="复古未来"></button>
+        <button class="theme-btn" data-theme="darktech" data-label="暗黑科技"></button>
+        <button class="theme-btn" data-theme="organic" data-label="自然有机"></button>
+    </div>
+
+    <div class="container">
+        <h1>📐 图片尺寸批量裁剪工具</h1>
+
+        <!-- 上传区域 -->
+        <div class="card">
+            <div class="card-title">📤 选择图片</div>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">🖼️</div>
+                <div class="upload-text">
+                    拖拽图片到此处，或 <span>点击选择图片</span>
+                </div>
+                <div class="upload-text" style="font-size: 13px; margin-top: 8px; color: var(--text-muted);">
+                    支持 PNG、JPG、JPEG、GIF、WebP 格式，可多选
+                </div>
+            </div>
+            <input type="file" id="fileInput" multiple accept="image/*">
+        </div>
+
+        <!-- 尺寸选择 -->
+        <div class="card">
+            <div class="card-title">📏 选择输出尺寸</div>
+            <div class="select-actions">
+                <button class="select-btn" onclick="selectAllSizes()">全选</button>
+                <button class="select-btn" onclick="deselectAllSizes()">取消全选</button>
+            </div>
+            <div class="size-options" id="sizeOptions">
+                <div class="size-option">
+                    <input type="checkbox" id="size16" value="16" checked>
+                    <div class="size-preview">16</div>
+                    <label for="size16">16×16</label>
+                </div>
+                <div class="size-option">
+                    <input type="checkbox" id="size32" value="32" checked>
+                    <div class="size-preview" style="width: 28px; height: 28px;">32</div>
+                    <label for="size32">32×32</label>
+                </div>
+                <div class="size-option">
+                    <input type="checkbox" id="size48" value="48" checked>
+                    <div class="size-preview" style="width: 32px; height: 32px;">48</div>
+                    <label for="size48">48×48</label>
+                </div>
+                <div class="size-option">
+                    <input type="checkbox" id="size64" value="64" checked>
+                    <div class="size-preview" style="width: 32px; height: 32px;">64</div>
+                    <label for="size64">64×64</label>
+                </div>
+                <div class="size-option">
+                    <input type="checkbox" id="size128" value="128" checked>
+                    <div class="size-preview" style="width: 36px; height: 36px;">128</div>
+                    <label for="size128">128×128</label>
+                </div>
+                <div class="size-option">
+                    <input type="checkbox" id="size256" value="256" checked>
+                    <div class="size-preview" style="width: 40px; height: 40px;">256</div>
+                    <label for="size256">256×256</label>
+                </div>
+                <div class="size-option">
+                    <input type="checkbox" id="size512" value="512" checked>
+                    <div class="size-preview" style="width: 44px; height: 44px;">512</div>
+                    <label for="size512">512×512</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 预览区域 -->
+        <div class="card preview-section" id="previewSection">
+            <div class="card-title">👁️ 预览已选择的图片</div>
+            <div class="tips">
+                提示：点击"开始裁剪并下载"按钮后，将为每张图片生成所选尺寸的所有版本，并打包成 ZIP 文件下载。
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="processBtn" onclick="processImages()">
+                    🔄 开始裁剪并下载
+                </button>
+                <button class="btn btn-secondary" onclick="clearImages()">
+                    🗑️ 清除全部
+                </button>
+            </div>
+            <div class="image-list" id="imageList"></div>
+        </div>
+    </div>
+
+    <!-- 进度提示 -->
+    <div class="progress-overlay" id="progressOverlay">
+        <div class="progress-content">
+            <div class="progress-text" id="progressText">正在处理...</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressPercent">0%</div>
+        </div>
+    </div>
+
+    <script>
+        const sizes = [16, 32, 48, 64, 128, 256, 512];
+        let selectedFiles = [];
+
+        // ===== Theme Switcher =====
+        const themeBtns = document.querySelectorAll('.theme-btn');
+        const body = document.body;
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('icon-tool-theme') || 'default';
+        setTheme(savedTheme);
+
+        themeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const theme = btn.dataset.theme;
+                setTheme(theme);
+                localStorage.setItem('icon-tool-theme', theme);
+            });
+        });
+
+        function setTheme(theme) {
+            body.setAttribute('data-theme', theme);
+            themeBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === theme);
+            });
+        }
+
+        // ===== File Upload =====
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            const validTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+
+            for (let file of files) {
+                if (validTypes.includes(file.type) || file.name.match(/\.(png|jpg|jpeg|gif|webp)$/i)) {
+                    selectedFiles.push(file);
+                }
+            }
+
+            if (selectedFiles.length > 0) {
+                renderImageList();
+                document.getElementById('previewSection').classList.add('active');
+            }
+        }
+
+        function renderImageList() {
+            const imageList = document.getElementById('imageList');
+            imageList.innerHTML = '';
+
+            selectedFiles.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'image-item';
+                item.innerHTML = `
+                    <div class="image-item-header">
+                        <span class="image-name" title="${file.name}">${file.name}</span>
+                        <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" onclick="removeFile(${index})">移除</button>
+                    </div>
+                    <div class="image-size">${formatFileSize(file.size)}</div>
+                    <div style="margin-top: 10px;">
+                        <img src="${URL.createObjectURL(file)}" style="max-width: 100px; max-height: 100px; border-radius: var(--btn-radius);">
+                    </div>
+                `;
+                imageList.appendChild(item);
+            });
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            if (selectedFiles.length === 0) {
+                document.getElementById('previewSection').classList.remove('active');
+            } else {
+                renderImageList();
+            }
+        }
+
+        function clearImages() {
+            selectedFiles = [];
+            document.getElementById('previewSection').classList.remove('active');
+            fileInput.value = '';
+        }
+
+        function selectAllSizes() {
+            sizes.forEach(size => {
+                document.getElementById(`size${size}`).checked = true;
+            });
+        }
+
+        function deselectAllSizes() {
+            sizes.forEach(size => {
+                document.getElementById(`size${size}`).checked = false;
+            });
+        }
+
+        function getSelectedSizes() {
+            return sizes.filter(size => document.getElementById(`size${size}`).checked);
+        }
+
+        async function processImages() {
+            const selectedSizes = getSelectedSizes();
+
+            if (selectedSizes.length === 0) {
+                alert('请至少选择一个输出尺寸！');
+                return;
+            }
+
+            if (selectedFiles.length === 0) {
+                alert('请先选择图片！');
+                return;
+            }
+
+            const progressOverlay = document.getElementById('progressOverlay');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const progressPercent = document.getElementById('progressPercent');
+
+            progressOverlay.classList.add('active');
+
+            const zip = new JSZip();
+            const totalWork = selectedFiles.length * selectedSizes.length;
+            let completed = 0;
+
+            for (let fileIndex = 0; fileIndex < selectedFiles.length; fileIndex++) {
+                const file = selectedFiles[fileIndex];
+                const baseName = file.name.replace(/\.[^/.]+$/, '');
+
+                for (const size of selectedSizes) {
+                    const blob = await resizeImage(file, size);
+
+                    const folder = zip.folder(baseName);
+                    folder.file(`${baseName}_${size}x${size}.png`, blob);
+
+                    completed++;
+                    const percent = Math.round((completed / totalWork) * 100);
+                    progressFill.style.width = percent + '%';
+                    progressPercent.textContent = percent + '%';
+                    progressText.textContent = `正在处理: ${baseName} - ${size}×${size}`;
+                }
+            }
+
+            progressText.textContent = '正在生成 ZIP 文件...';
+
+            const zipBlob = await zip.generateAsync({ type: 'blob' });
+
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/[:-]/g, '');
+            saveAs(zipBlob, `icons_${timestamp}.zip`);
+
+            progressOverlay.classList.remove('active');
+            progressFill.style.width = '0%';
+        }
+
+        function resizeImage(file, size) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+
+                    const minDim = Math.min(img.width, img.height);
+                    const sx = (img.width - minDim) / 2;
+                    const sy = (img.height - minDim) / 2;
+
+                    ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
+
+                    canvas.toBlob((blob) => {
+                        resolve(blob);
+                    }, 'image/png');
+                };
+                img.src = URL.createObjectURL(file);
+            });
+        }
+    </script>
+</body>
+</html>
